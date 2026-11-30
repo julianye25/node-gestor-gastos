@@ -4,7 +4,6 @@ import path from 'node:path';
 import { createApp } from './app.js';
 import { loadConfig } from './config.js';
 import { createMongoRepositories } from './mongo.js';
-import { startDemoCleanup } from './demo.js';
 import { ValidationError } from './domain.js';
 
 try {
@@ -64,7 +63,6 @@ try {
 }
 
 const app = createApp({ expenses, users, config });
-const stopDemoCleanup = config.demoMode ? startDemoCleanup({ users }) : null;
 
 function sendJson(res, status, payload) {
   const body = JSON.stringify(payload);
@@ -130,9 +128,6 @@ const server = createServer(async (req, res) => {
   if (config.secureCookies) {
     res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   }
-  if (config.demoMode) {
-    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-  }
 
   let url;
   try {
@@ -158,9 +153,6 @@ const server = createServer(async (req, res) => {
 server.listen(PORT, HOST, () => {
   console.log(`💰 Gestor de gastos: http://${HOST}:${PORT}`);
   console.log(`   Usuarios máximos: ${config.maxUsers}`);
-  if (config.demoMode) {
-    console.log(`   Modo demo: cuentas de ${config.demoUserTtlHours} h`);
-  }
 });
 
 let shuttingDown = false;
@@ -168,8 +160,6 @@ let shuttingDown = false;
 async function shutdown() {
   if (shuttingDown) return;
   shuttingDown = true;
-
-  stopDemoCleanup?.();
 
   server.close(async () => {
     try {

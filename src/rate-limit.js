@@ -1,7 +1,7 @@
 import { TooManyRequestsError } from './domain.js';
 
 /**
- * Limitador de intentos en memoria, suficiente para un demo de una sola instancia.
+ * Limitador de intentos en memoria, suficiente para una app local de un solo proceso.
  * No persiste entre reinicios ni se comparte entre procesos.
  */
 export function createRateLimiter({ windowMs, maxAttempts, now = () => Date.now() }) {
